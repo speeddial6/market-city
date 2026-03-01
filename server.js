@@ -113,3 +113,16 @@ app.listen(PORT, async () => {
     console.error(`    Make sure you have internet access.\n`);
   }
 });
+
+// Keep Render free tier awake by self-pinging every 10 minutes
+const SELF_URL = process.env.RENDER_EXTERNAL_URL;
+if (SELF_URL) {
+  setInterval(async () => {
+    try {
+      await fetch(`${SELF_URL}/health`);
+      console.log("🔁 Self-ping sent to stay awake");
+    } catch (e) {
+      console.warn("⚠️  Self-ping failed:", e.message);
+    }
+  }, 10 * 60 * 1000); // every 10 minutes
+}
